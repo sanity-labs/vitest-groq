@@ -49,7 +49,6 @@ describe("createTestClient", () => {
   });
 
   it.each([
-    ["perspective", "published"],
     ["resultSourceMap", true],
     ["stega", true],
     ["useCdn", false],
@@ -66,7 +65,7 @@ describe("createTestClient", () => {
   });
 
   it.each([
-    ["perspective", "published"],
+    ["resultSourceMap", true],
     ["stega", true],
   ])("rejects the fetch option %s when inherited from a prototype", async (name, value) => {
     const options = Object.create({ [name]: value }) as Record<string, unknown>;

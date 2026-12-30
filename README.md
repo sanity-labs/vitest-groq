@@ -102,9 +102,9 @@ const client = createTestClient({
 const titles = await client.fetch('*[_type == "post"].title');
 ```
 
-- Supported fetch options are `filterResponse` and `returnQuery`. Set `filterResponse: false` for an envelope with the result, elapsed milliseconds, and query. Set `returnQuery: false` to omit the query.
+- Supported fetch options are `perspective`, `filterResponse`, and `returnQuery`. Set `filterResponse: false` for an envelope with the result, elapsed milliseconds, and query. Set `returnQuery: false` to omit the query.
 - Accepted fetch options with no effect on fixture reads are `tag`, `signal`, `cache`, and `next`.
-- All other fetch options throw, including `perspective`, `resultSourceMap`, `stega`, `useCdn`, and `headers`.
+- All other fetch options throw, including `resultSourceMap`, `stega`, `useCdn`, and `headers`.
 
 See the [in-memory client guide](docs/groq-testing.md#testing-code-that-takes-a-client) for dataset switching and call assertions.
 
@@ -242,3 +242,16 @@ See [Optimization patterns](https://github.com/sanity-labs/vitest-groq/blob/main
 - [Plan elements glossary](https://github.com/sanity-labs/vitest-groq/blob/main/docs/plan-elements.md) — every source node and pipeline step in the explain output
 - [Why test GROQ](https://github.com/sanity-labs/vitest-groq/blob/main/docs/why-test-groq.md) — business logic and performance testing compared with linting, timing assertions, and runtime monitoring
 - [High performance GROQ](https://www.sanity.io/docs/developer-guides/high-performance-groq) — the complete Sanity reference
+
+## Perspectives
+
+Pass `{ perspective: "drafts" }` to `groq(dataset, query, options)` or set it in curried defaults with `groq(dataset, defaults)`. For `createTestClient`, set it at creation, with `withConfig`, or in the third argument to `fetch`. An omitted perspective defaults to `raw` for both helpers, regardless of API version. [Sanity perspectives](https://www.sanity.io/docs/content-lake/perspectives)
+
+- `raw` keeps every fixture document as supplied. `published` filters out drafts and release versions.
+- `drafts` (also `previewDrafts`) prefers drafts and includes draft-only documents.
+- Stack layers can be release IDs, `drafts`, or `published`. The singleton `["raw"]` works like `raw`. Combining `raw` with another layer throws.
+- A stack such as `["release-a", "drafts"]` gives earlier layers priority and falls back to published content. Include `published` explicitly to prioritize it earlier. A winning release version with `_system.delete: true` hides the document. [Content Releases API](https://www.sanity.io/docs/apis-and-sdks/content-releases-cheat-sheet)
+
+Draft and stack views expose each winning document under its published `_id` so references to that ID resolve in the view. The original source ID is available as `_originalId`, including for published fallback documents. [Sanity perspectives](https://www.sanity.io/docs/content-lake/perspectives)
+
+The client records the effective perspective on each configured fetch in `calls`. `getDocument` and `getDocuments` look up fixture IDs directly. [Sanity document endpoint](https://www.sanity.io/docs/http-reference/doc)

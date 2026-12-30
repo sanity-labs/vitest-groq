@@ -1,5 +1,6 @@
 import type {
   Any,
+  ClientPerspective,
   ClientReturn,
   FilteredResponseQueryOptions,
   QueryParams,
@@ -8,6 +9,7 @@ import type {
 } from "@sanity/client";
 
 import { groq } from "./groq";
+import { validateApiPerspective } from "./perspective";
 
 /** Dataset and GROQ evaluation options for an in-memory client. @public */
 export interface TestClientOptions {
@@ -16,6 +18,7 @@ export interface TestClientOptions {
   dataset?: string;
   projectId?: string;
   apiVersion?: string;
+  perspective?: ClientPerspective;
   timestamp?: Date;
   identity?: string;
 }
@@ -25,6 +28,7 @@ export interface TestClientConfig {
   dataset: string;
   projectId?: string;
   apiVersion?: string;
+  perspective?: ClientPerspective;
 }
 
 /** A read attempted through an in-memory client. @public */
@@ -33,16 +37,23 @@ export interface TestClientCall {
   readonly query?: string;
   readonly params?: Readonly<QueryParams>;
   readonly dataset: string;
+  readonly perspective?: ClientPerspective;
 }
 
 const ignoredFetchOptions = ["tag", "signal", "cache", "next"] as const;
-const supportedFetchOptions = ["filterResponse", "returnQuery", ...ignoredFetchOptions] as const;
+const supportedFetchOptions = [
+  "filterResponse",
+  "returnQuery",
+  "perspective",
+  ...ignoredFetchOptions,
+] as const;
 type FetchOptions = Pick<
   FilteredResponseQueryOptions,
   Extract<keyof FilteredResponseQueryOptions, (typeof ignoredFetchOptions)[number]>
 > & {
   filterResponse?: boolean;
   returnQuery?: boolean;
+  perspective?: ClientPerspective;
 };
 
 /** Read operations supported by the in-memory client. @public */
@@ -115,6 +126,7 @@ export function createTestClient({
   datasets,
   projectId: defaultProjectId,
   apiVersion,
+  perspective: defaultPerspective,
   timestamp,
   identity,
 }: TestClientOptions): TestClient {
@@ -122,6 +134,7 @@ export function createTestClient({
   stores.set(defaultDataset, defaultDocuments ?? stores.get(defaultDataset) ?? []);
 
   function clientFor(config: TestClientConfig): TestClient {
+    validateApiPerspective(config.perspective);
     const { dataset, projectId } = config;
     const documents = stores.get(dataset);
     if (!documents) {
@@ -141,7 +154,16 @@ export function createTestClient({
         return calls.slice();
       },
       async fetch(query: string, params?: QueryParams, options?: FetchOptions) {
-        calls.push({ method: "fetch", query, params: params && { ...params }, dataset });
+        const perspective = options?.perspective ?? config.perspective;
+        calls.push({
+          method: "fetch",
+          query,
+          params: params && { ...params },
+          dataset,
+          ...(perspective === undefined
+            ? {}
+            : { perspective: Array.isArray(perspective) ? [...perspective] : perspective }),
+        });
         for (const name of optionNames(options)) {
           if (!supportedFetchOptions.some((supported) => supported === name)) {
             throw new Error(`createTestClient does not support the fetch option "${name}"`);
@@ -152,6 +174,7 @@ export function createTestClient({
           params,
           timestamp,
           identity,
+          perspective,
           sanity: projectId === undefined ? undefined : { projectId, dataset },
         });
         if (options?.filterResponse === false) {
@@ -186,7 +209,12 @@ export function createTestClient({
     });
   }
 
-  return clientFor({ dataset: defaultDataset, projectId: defaultProjectId, apiVersion });
+  return clientFor({
+    dataset: defaultDataset,
+    projectId: defaultProjectId,
+    apiVersion,
+    ...(defaultPerspective === undefined ? {} : { perspective: defaultPerspective }),
+  });
 }
 
 // The real client reads options with `in` and property access, so inherited keys count too.
