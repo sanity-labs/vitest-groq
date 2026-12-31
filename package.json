@@ -55,6 +55,10 @@
       "source": "./src/dataset.ts",
       "default": "./dist/dataset.js"
     },
+    "./fixtures": {
+      "source": "./src/fixtures.ts",
+      "default": "./dist/fixtures.js"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -64,6 +68,7 @@
       "./plan-matchers": "./dist/plan-matchers.js",
       "./groq": "./dist/groq.js",
       "./dataset": "./dist/dataset.js",
+      "./fixtures": "./dist/fixtures.js",
       "./package.json": "./package.json"
     },
     "provenance": true
