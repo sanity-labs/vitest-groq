@@ -43,6 +43,10 @@ const result = await run(recentPostsQuery);
 
 Options: `params`, `timestamp`, `identity`, `before`/`after` (delta), `sanity`, `mode`.
 
+## Testing code that takes a client
+
+Use `createTestClient` from `vitest-groq/client` when the code under test accepts a Sanity client. Supply fixtures with `documents` and add named datasets with `datasets`. Use `withConfig({ dataset })` to switch datasets and inspect `calls` on the client that performed the reads.
+
 ## Guarding the execution plan (explain())
 
 Explain tests require a Sanity client with real credentials:

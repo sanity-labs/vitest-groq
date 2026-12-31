@@ -242,6 +242,34 @@ it("resolves sanity namespace functions", async () => {
 });
 ```
 
+## Testing code that takes a client
+
+Import `createTestClient` from `vitest-groq/client` to run client reads against fixtures. Pass `documents` for the default dataset, which is named `test` unless you set `dataset`. Add named stores with `datasets`.
+
+```ts
+import { createTestClient } from "vitest-groq/client";
+
+const client = createTestClient({
+  documents: [{ _id: "post-1", _type: "post" }],
+  datasets: { archive: [{ _id: "post-2", _type: "post" }] },
+});
+
+const archive = client.withConfig({ dataset: "archive" });
+const ids = await archive.fetch("*[_type == $type]._id", { type: "post" });
+expect(ids).toEqual(["post-2"]);
+expect(archive.calls).toMatchObject([{ method: "fetch", dataset: "archive" }]);
+```
+
+Clients created with `withConfig` share fixture stores and each keep their own call log. An unknown dataset throws an error listing the available names. `config()` returns the dataset and any configured project ID and API version.
+
+The client supports `fetch`, `getDocument`, and `getDocuments`. Unsupported client methods throw.
+
+- Supported fetch options are `filterResponse` and `returnQuery`. Set `filterResponse: false` for an envelope with the result, elapsed milliseconds, and query. Set `returnQuery: false` to omit the query.
+- Accepted fetch options with no effect on fixture reads are `tag`, `signal`, `cache`, and `next`.
+- All other fetch options throw, including `perspective`, `resultSourceMap`, `stega`, `useCdn`, and `headers`.
+
+Use `Pick<SanityClient, "fetch">` for functions that only call `fetch`. Use the exported `TestClient` type when a test helper also uses `withConfig`.
+
 ## What to test
 
 This approach works well for:

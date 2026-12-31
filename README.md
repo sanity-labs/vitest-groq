@@ -88,6 +88,26 @@ const result = await groq(posts, `*[_type == "post"]{ title }`);
 
 `loadDataset()` accepts plain NDJSON files (or tarballs). Pass a `URL` for resolution relative to the test file, or a string resolved from `process.cwd()`.
 
+## Testing code that takes a client
+
+Use `createTestClient` to test code that reads through a Sanity client. Type fetch-only functions with `Pick<SanityClient, "fetch">`. Use the exported `TestClient` type for functions that also switch datasets.
+
+```ts
+import { createTestClient } from "vitest-groq/client";
+
+const client = createTestClient({
+  documents: [{ _id: "post-1", _type: "post", title: "Hello" }],
+});
+
+const titles = await client.fetch('*[_type == "post"].title');
+```
+
+- Supported fetch options are `filterResponse` and `returnQuery`. Set `filterResponse: false` for an envelope with the result, elapsed milliseconds, and query. Set `returnQuery: false` to omit the query.
+- Accepted fetch options with no effect on fixture reads are `tag`, `signal`, `cache`, and `next`.
+- All other fetch options throw, including `perspective`, `resultSourceMap`, `stega`, `useCdn`, and `headers`.
+
+See the [in-memory client guide](docs/groq-testing.md#testing-code-that-takes-a-client) for dataset switching and call assertions.
+
 ## Guard the execution plan
 
 Once the contract is locked, add execution plan snapshots to verify performance. These are most valuable for queries that power user-facing pages or API endpoints, where a plan regression becomes real latency. `explain()` asks Content Lake how it plans to execute a query and returns the strategy: which indexes it uses, whether sorts and limits are pushed down, how references are resolved.
