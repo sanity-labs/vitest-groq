@@ -125,6 +125,12 @@ const result = await groq(dataset, featuredArticlesQuery);
 
 **Full options surface.** `GroqOptions` exposes everything groq-js supports (`params`, `timestamp`, `identity`, `before`, `after`, `sanity`, `root`, `dereference`) plus `mode` from the parser (for delta queries).
 
+## Type-checked fixtures
+
+Use `defineDataset<AllSanitySchemaTypes>()(docs)` from `vitest-groq/fixtures` to check fixture documents against TypeGen. Top-level fixtures match union members with a string `_id` and `_type`. Pass the resulting array directly to `groq()`.
+
+Use `ref(id)` for references and `ref(id, key)` for references in arrays. The fixture helper supplies default timestamps and revisions. See the TypeGen example, system field defaults and Vitest configuration in the README. [Type-checked fixtures](../README.md#type-checked-fixtures)
+
 ## Testing time-dependent queries
 
 The `timestamp` option controls what `now()` returns inside the query. Without it, time-sensitive tests are non-deterministic:

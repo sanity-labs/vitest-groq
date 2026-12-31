@@ -88,6 +88,44 @@ const result = await groq(posts, `*[_type == "post"]{ title }`);
 
 `loadDataset()` accepts plain NDJSON files (or tarballs). Pass a `URL` for resolution relative to the test file, or a string resolved from `process.cwd()`.
 
+### Type-checked fixtures
+
+Run `sanity typegen generate` to generate `sanity.types.ts` from your schema and queries. Pass the full `AllSanitySchemaTypes` union to check documents by `_type`, including required fields and extra properties. Only union members with a string `_id` and `_type` can serve as top-level fixtures.
+
+```ts
+// test/posts.test-d.ts
+import { expectTypeOf, test } from "vitest";
+import { defineDataset, ref } from "vitest-groq/fixtures";
+import { groq } from "vitest-groq/groq";
+import { postsQuery } from "../src/queries";
+import type { AllSanitySchemaTypes, PostsQueryResult } from "../sanity.types";
+
+test("post fixtures and query match TypeGen", async () => {
+  const dataset = defineDataset<AllSanitySchemaTypes>()([
+    { _id: "ada", _type: "author", name: "Ada" },
+    { _id: "post-1", _type: "post", title: "Hello", author: ref("ada") },
+  ]);
+
+  expectTypeOf(await groq(dataset, postsQuery)).toEqualTypeOf<PostsQueryResult>();
+});
+```
+
+Missing or undefined `_createdAt` and `_updatedAt` use `1970-01-01T00:00:00.000Z`. A missing or undefined `_rev` uses `fixture-` followed by the document ID, or just `fixture-` when there is no string ID. Pass `{ timestamp, revision: (id) => ... }` as the second argument to override the defaults.
+
+Explicit values take precedence, and the returned documents are shallow copies. Use `ref(id, key)` for a reference with an array item key. You can combine the returned array with documents from `loadDataset()`, which loads untyped data.
+
+Enable type checking in your Vitest config so `vitest run` includes the type tests.
+
+```ts
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    typecheck: { enabled: true, include: ["test/**/*.test-d.ts"] },
+  },
+});
+```
+
 ## Guard the execution plan
 
 Once the contract is locked, add execution plan snapshots to verify performance. These are most valuable for queries that power user-facing pages or API endpoints, where a plan regression becomes real latency. `explain()` asks Content Lake how it plans to execute a query and returns the strategy: which indexes it uses, whether sorts and limits are pushed down, how references are resolved.
