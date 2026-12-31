@@ -41,7 +41,7 @@ Asserting on wall-clock time (e.g., "this query must complete in < 50ms") measur
 
 ## What runtime observability covers
 
-Sanity's own query-classifier (now archived) and tools like api-devtools analyze real production traffic, essential for understanding actual usage patterns. Testing complements this by shifting verification earlier:
+Runtime observability tools analyze real production traffic, which shows actual usage patterns. Testing complements this by shifting verification earlier:
 
 - **Pre-deploy.** Every query is verified before it reaches production.
 - **Zero-infrastructure.** Local execution + one API call per explain test.
@@ -49,13 +49,13 @@ Sanity's own query-classifier (now archived) and tools like api-devtools analyze
 
 ## Comparison
 
-| Approach                             | Verifies logic | Verifies performance | Pre-deploy | Deterministic |
-| ------------------------------------ | :------------: | :------------------: | :--------: | :-----------: |
-| Lint (sanity-lint)                   |    Patterns    |          —           |    Yes     |      Yes      |
-| Timing assertions                    |       —        |       Latency        |    Yes     |      No       |
-| Runtime observability (api-devtools) |       —        |     Real traffic     |     No     |      N/A      |
-| **groq() unit tests**                |   **Output**   |          —           |  **Yes**   |    **Yes**    |
-| **explain() snapshots**              |       —        |     **Strategy**     |  **Yes**   |    **Yes**    |
+| Approach                | Verifies logic | Verifies performance | Pre-deploy | Deterministic |
+| ----------------------- | :------------: | :------------------: | :--------: | :-----------: |
+| Lint (sanity-lint)      |    Patterns    |          —           |    Yes     |      Yes      |
+| Timing assertions       |       —        |       Latency        |    Yes     |      No       |
+| Runtime observability   |       —        |     Real traffic     |     No     |      N/A      |
+| **groq() unit tests**   |   **Output**   |          —           |  **Yes**   |    **Yes**    |
+| **explain() snapshots** |       —        |     **Strategy**     |  **Yes**   |    **Yes**    |
 
 ## Scope and complementary tools
 
@@ -66,5 +66,5 @@ Each tool in the stack has a natural scope. Where vitest-groq's scope ends, othe
 | **groq-js feature coverage** | Content Lake implements features groq-js doesn't yet (see [fidelity notes](groq-testing.md#fidelity-notes-groq-js-vs-content-lake)) | Test those paths in staging or with explain tests                 |
 | **Latency at scale**         | Same plan, more data = different timing. Snapshots verify structure.                                                                | Complement with periodic benchmarks or timing assertions          |
 | **New query coverage**       | A new query has no snapshot until its first test run.                                                                               | Convention: add an explain test alongside every new query.        |
-| **Cross-query interactions** | One query's load affecting another is a runtime concern.                                                                            | Runtime monitoring (api-devtools, Sanity dashboard).              |
+| **Cross-query interactions** | One query's load affecting another is a runtime concern.                                                                            | Runtime monitoring, such as the Sanity dashboard.                 |
 | **Optimizer improvements**   | Sanity ships a better optimizer; plans change beneficially.                                                                         | Update snapshots after verifying the new plan is equal or better. |
