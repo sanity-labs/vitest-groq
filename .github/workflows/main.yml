@@ -50,13 +50,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 20 is the `engines` floor; the aliases track LTS so this never goes stale
-        node: [20, "lts/*", current]
-    name: test (node ${{ matrix.node }})
+        # 22.12 is the `engines` floor; the aliases track LTS so this never goes stale.
+        # groq-js is a peer (^1.29.0 || ^2.0.4); the floor runs both majors.
+        include:
+          - { node: "22.12", groq-js: 1 }
+          - { node: "22.12", groq-js: 2 }
+          - { node: "lts/*", groq-js: 1 }
+          - { node: "lts/*", groq-js: 2 }
+          - { node: current, groq-js: 2 }
+    name: test (node ${{ matrix.node }}, groq-js ${{ matrix.groq-js }})
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        # pnpm 11 needs Node >=22.13 (node:sqlite); the bundled exe keeps the Node 20 engines floor testable
+        # pnpm 11 needs Node >=22.13 (node:sqlite); the bundled exe keeps the Node 22.12 engines floor testable
         with:
           standalone: true
       - uses: actions/setup-node@v4
@@ -64,6 +70,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - if: matrix.groq-js == 1
+        run: pnpm add -D groq-js@^1.30.3
       - run: pnpm test
 
   release:

@@ -15,8 +15,10 @@ Linting, testing, and monitoring each cover different things:
 `vitest-groq` fills the two **bold** rows. Lock the contract (output shape, filter rules, edge cases) and lock the performance strategy (indexed fetches, pushed-down sorts, batched subqueries). When a query changes, both layers run: did the contract hold? Is the plan still efficient? [Why test GROQ →](https://github.com/sanity-labs/vitest-groq/blob/main/docs/why-test-groq.md)
 
 ```bash
-npm install -D vitest-groq
+npm install -D vitest-groq groq-js
 ```
+
+vitest-groq needs Node 22.12 or newer and works with groq-js `^1.29.0` or `^2.0.4`.
 
 ## Lock the contract
 
