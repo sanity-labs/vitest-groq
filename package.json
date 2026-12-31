@@ -51,6 +51,10 @@
       "source": "./src/groq.ts",
       "default": "./dist/groq.js"
     },
+    "./client": {
+      "source": "./src/client.ts",
+      "default": "./dist/client.js"
+    },
     "./dataset": {
       "source": "./src/dataset.ts",
       "default": "./dist/dataset.js"
@@ -63,6 +67,7 @@
       "./matchers": "./dist/matchers.js",
       "./plan-matchers": "./dist/plan-matchers.js",
       "./groq": "./dist/groq.js",
+      "./client": "./dist/client.js",
       "./dataset": "./dist/dataset.js",
       "./package.json": "./package.json"
     },
