@@ -80,7 +80,6 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "groq-js": "^1.29.0",
     "tar-stream": "^3.1.8"
   },
   "devDependencies": {
@@ -89,6 +88,7 @@
     "@sanity/semantic-release-preset": "^6.0.0",
     "@types/tar-stream": "^3.1.4",
     "@vitest/expect": "^4.1.0",
+    "groq-js": "^2.0.4",
     "oxfmt": "^0.41.0",
     "oxlint": "^1.56.0",
     "semantic-release": "^25.0.9",
@@ -97,6 +97,7 @@
   },
   "peerDependencies": {
     "@sanity/client": ">=6.0.0",
+    "groq-js": "^1.29.0 || ^2.0.4",
     "vitest": ">=3.2.0"
   },
   "peerDependenciesMeta": {
@@ -105,7 +106,7 @@
     }
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "packageManager": "pnpm@11.20.0"
 }
