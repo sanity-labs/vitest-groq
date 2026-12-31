@@ -1,7 +1,8 @@
-import type { SanityClient } from "@sanity/client";
+import type { ClientPerspective, SanityClient } from "@sanity/client";
 import { expectTypeOf } from "vitest";
 
 import { createTestClient } from "../src/client";
+import { applyPerspective, groq } from "../src/groq";
 
 declare module "@sanity/client" {
   interface SanityQueries {
@@ -28,3 +29,9 @@ const queryless = await client.fetch(probe, undefined, {
 });
 expectTypeOf(queryless.result).toEqualTypeOf<ProbeResult>();
 expectTypeOf(queryless).not.toHaveProperty("query");
+declare const perspective: ClientPerspective;
+expectTypeOf(createTestClient({ perspective })).toEqualTypeOf<typeof client>();
+expectTypeOf(client.withConfig({ perspective })).toEqualTypeOf<typeof client>();
+expectTypeOf(await client.fetch(probe, undefined, { perspective })).toEqualTypeOf<ProbeResult>();
+expectTypeOf(await groq([], probe, { perspective })).toEqualTypeOf<ProbeResult>();
+expectTypeOf(applyPerspective([], perspective)).toEqualTypeOf<unknown[]>();

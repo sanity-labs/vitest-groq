@@ -264,9 +264,9 @@ Clients created with `withConfig` share fixture stores and each keep their own c
 
 The client supports `fetch`, `getDocument`, and `getDocuments`. Unsupported client methods throw.
 
-- Supported fetch options are `filterResponse` and `returnQuery`. Set `filterResponse: false` for an envelope with the result, elapsed milliseconds, and query. Set `returnQuery: false` to omit the query.
+- Supported fetch options are `perspective`, `filterResponse`, and `returnQuery`. Set `filterResponse: false` for an envelope with the result, elapsed milliseconds, and query. Set `returnQuery: false` to omit the query.
 - Accepted fetch options with no effect on fixture reads are `tag`, `signal`, `cache`, and `next`.
-- All other fetch options throw, including `perspective`, `resultSourceMap`, `stega`, `useCdn`, and `headers`.
+- All other fetch options throw, including `resultSourceMap`, `stega`, `useCdn`, and `headers`.
 
 Use `Pick<SanityClient, "fetch">` for functions that only call `fetch`. Use the exported `TestClient` type when a test helper also uses `withConfig`.
 
@@ -312,3 +312,16 @@ If your queries use any of these, groq-js throws immediately, a clear signal to 
 ### Performance testing requires real Content Lake
 
 Index usage and execution strategy are Content Lake concerns. To verify those, use `explain()` from the core `vitest-groq` entrypoint. See [Optimization patterns](./optimization.md).
+
+## Perspectives
+
+Pass `{ perspective: "drafts" }` to `groq(dataset, query, options)` or set it in curried defaults with `groq(dataset, defaults)`. For `createTestClient`, set it at creation, with `withConfig`, or in the third argument to `fetch`. An omitted perspective defaults to `raw` for both helpers, regardless of API version. [Sanity perspectives](https://www.sanity.io/docs/content-lake/perspectives)
+
+- `raw` keeps every fixture document as supplied. `published` filters out drafts and release versions.
+- `drafts` (also `previewDrafts`) prefers drafts and includes draft-only documents.
+- Stack layers can be release IDs, `drafts`, or `published`. The singleton `["raw"]` works like `raw`. Combining `raw` with another layer throws.
+- A stack such as `["release-a", "drafts"]` gives earlier layers priority and falls back to published content. Include `published` explicitly to prioritize it earlier. A winning release version with `_system.delete: true` hides the document. [Content Releases API](https://www.sanity.io/docs/apis-and-sdks/content-releases-cheat-sheet)
+
+Draft and stack views expose each winning document under its published `_id` so references to that ID resolve in the view. The original source ID is available as `_originalId`, including for published fallback documents. [Sanity perspectives](https://www.sanity.io/docs/content-lake/perspectives)
+
+The client records the effective perspective on each configured fetch in `calls`. `getDocument` and `getDocuments` look up fixture IDs directly. [Sanity document endpoint](https://www.sanity.io/docs/http-reference/doc)

@@ -1,17 +1,25 @@
-import type { Any, ClientReturn } from "@sanity/client";
+import type { Any, ClientPerspective, ClientReturn } from "@sanity/client";
 import type { EvaluateOptions, ParseOptions } from "groq-js";
 import { evaluate, parse } from "groq-js";
 
+import { applyPerspective } from "./perspective";
+
+export { applyPerspective } from "./perspective";
+
 /**
  * Options forwarded to groq-js. Includes everything from `EvaluateOptions`
- * (except `dataset`, which is the first argument) plus `mode` from the parser.
+ * (except `dataset`, which is the first argument) plus `mode` from the parser and an optional `perspective`.
+ * Omitting `perspective` evaluates the original dataset (raw).
  *
  * Common options: `params`, `timestamp`, `identity`, `before`/`after` (delta queries),
  * `sanity` (namespace functions like `sanity::dataset()`).
  *
  * @public
  */
-export type GroqOptions = Omit<EvaluateOptions, "dataset"> & Pick<ParseOptions, "mode">;
+export type GroqOptions = Omit<EvaluateOptions, "dataset"> &
+  Pick<ParseOptions, "mode"> & {
+    perspective?: ClientPerspective;
+  };
 
 /**
  * Run a GROQ query against an in-memory dataset.
@@ -66,9 +74,12 @@ export function groq(
 }
 
 async function exec(query: string, dataset: unknown[], options?: GroqOptions) {
-  const { mode, ...evaluateOptions } = options ?? {};
+  const { mode, perspective, ...evaluateOptions } = options ?? {};
   // groq-js folds params into the tree at parse time; slice bounds must be constant by then.
   const tree = parse(query, { mode, params: evaluateOptions.params });
-  const value = await evaluate(tree, { dataset, ...evaluateOptions });
+  const value = await evaluate(tree, {
+    ...evaluateOptions,
+    dataset: applyPerspective(dataset, perspective),
+  });
   return value.get();
 }
